@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple JS Application</title>
+  <style>
+    /* Basic page reset */
+    html,body {
+      height: 100%;
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #fdf6f9; /* light soft pink like the screenshot */
+      color: #222;
+    }
+
+    /* App bar (top-left title area) */
+    .app-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      box-sizing: border-box;
+      background: transparent; /* keep background subtle like screenshot */
+      color: #222;
+      font-size: 18px;
+      font-weight: 500;
+      z-index: 10;
+    }
+
+    /* Content area centered vertically & horizontally */
+    .content-wrapper {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 56px; /* avoid overlapping app-bar */
+      box-sizing: border-box;
+    }
+
+    .card {
+      text-align: center;
+      max-width: 720px;
+      width: 90%;
+      padding: 40px 20px;
+      box-sizing: border-box;
+      /* slightly transparent to match airy look */
+      background: rgba(255,255,255,0.6);
+      border-radius: 6px;
+    }
+
+    .title {
+      font-size: 26px;
+      margin: 0 0 18px 0;
+      color: #222;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      margin: 10px 0;
+      color: #333;
+    }
+
+    .muted {
+      font-size: 16px;
+      color: #444;
+      margin-top: 16px;
+    }
+
+    /* responsive font scaling */
+    @media (min-width: 900px) {
+      .title { font-size: 32px; }
+      .subtitle { font-size: 20px; }
+      .muted { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- App bar -->
+  <div class="app-bar" id="appBar">
+    Simple Flutter Application
+  </div>
+
+  <!-- Main content -->
+  <div class="content-wrapper">
+    <div class="card" id="mainCard">
+      <!-- Content will be injected by JavaScript -->
+    </div>
+  </div>
+
+  <script>
+    // Replace these with your actual details
+    const appData = {
+      welcome: "Welcome to My Simple App",
+      nameLabel: "Your Name:",
+      nameValue: "John Doe",               // <-- change this
+      courseLabel: "Course:",
+      courseValue: "PC20 – Advanced Mobile Development, Section 1" // <-- change this
+    };
+
+    // Build the UI using JavaScript only
+    (function render() {
+      const card = document.getElementById("mainCard");
+
+      // Title
+      const titleEl = document.createElement("h1");
+      titleEl.className = "title";
+      titleEl.textContent = appData.welcome;
+      card.appendChild(titleEl);
+
+      // Name row
+      const nameEl = document.createElement("div");
+      nameEl.className = "subtitle";
+      // make label bold and value normal
+      const nameLabel = document.createElement("strong");
+      nameLabel.textContent = appData.nameLabel + " ";
+      nameEl.appendChild(nameLabel);
+      const nameVal = document.createElement("span");
+      nameVal.textContent = appData.nameValue;
+      nameEl.appendChild(nameVal);
+      card.appendChild(nameEl);
+
+      // Course row
+      const courseEl = document.createElement("div");
+      courseEl.className = "muted";
+      const courseLabel = document.createElement("strong");
+      courseLabel.textContent = appData.courseLabel + " ";
+      courseEl.appendChild(courseLabel);
+      const courseVal = document.createElement("span");
+      courseVal.textContent = appData.courseValue;
+      courseEl.appendChild(courseVal);
+      card.appendChild(courseEl);
+
+      // Optional: allow the user to edit name/course inline (click to edit)
+      addInlineEdit(nameVal, appData, "nameValue");
+      addInlineEdit(courseVal, appData, "courseValue");
+    })();
+
+    // Helper: make a span editable on double click, and update appData
+    function addInlineEdit(element, dataObj, key) {
+      element.style.cursor = "pointer";
+      element.title = "Double click to edit";
+
+      element.addEventListener("dblclick", function () {
+        const current = dataObj[key];
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = current;
+        input.style.fontSize = "inherit";
+        input.style.fontFamily = "inherit";
+        input.style.padding = "6px 8px";
+        input.style.borderRadius = "4px";
+        input.style.border = "1px solid rgba(0,0,0,0.15)";
+        input.style.minWidth = "220px";
+
+        // replace element with input
+        element.replaceWith(input);
+        input.focus();
+
+        function finish() {
+          dataObj[key] = input.value.trim() || current;
+          const span = document.createElement("span");
+          span.textContent = dataObj[key];
+          addInlineEdit(span, dataObj, key);
+          input.replaceWith(span);
+        }
+
+        input.addEventListener("blur", finish);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            input.blur();
+          } else if (e.key === "Escape") {
+            // cancel
+            input.value = current;
+            input.blur();
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
